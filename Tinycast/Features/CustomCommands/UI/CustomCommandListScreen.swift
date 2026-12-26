@@ -6,6 +6,8 @@ struct CustomCommandListScreen: PaletteScreen {
     let vm: PaletteState
     let metrics: InterfaceMetrics
     let openActions: () -> Void
+    /// The row that gives an item its own shortcut, which only the app's coordinator can build.
+    let shortcutItem: (HotKeyAction) -> PopoverMenuItem?
 
     let rows: [CustomCommand]
     var primaryActionTitle: String {
@@ -15,9 +17,11 @@ struct CustomCommandListScreen: PaletteScreen {
 
     init(
         store: CustomCommandStore, coordinator: any CustomCommandHandling,
-        vm: PaletteState, metrics: InterfaceMetrics, openActions: @escaping () -> Void
+        vm: PaletteState, metrics: InterfaceMetrics, openActions: @escaping () -> Void,
+        shortcutItem: @escaping (HotKeyAction) -> PopoverMenuItem? = { _ in nil }
     ) {
         self.store = store
+        self.shortcutItem = shortcutItem
         self.coordinator = coordinator
         self.vm = vm
         self.metrics = metrics
@@ -49,14 +53,19 @@ struct CustomCommandListScreen: PaletteScreen {
             } ?? []
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Create Custom Command"), systemImage: "plus", shortcut: "⌘N"
+                id: "commands.create", title: String(localized: "Create Custom Command"), systemImage: "plus",
+                shortcut: "⌘N"
             ) {
                 coordinator.editCustomCommand(nil)
             })
         if let command = selected {
+            if let shortcut = shortcutItem(.customCommand(id: command.id)) {
+                items.append(shortcut)
+            }
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Delete Custom Command"), systemImage: "trash",
+                    id: "commands.delete", title: String(localized: "Delete Custom Command"),
+                    systemImage: "trash",
                     startsSection: true, shortcut: "⌃X", isDestructive: true
                 ) {
                     Task { await coordinator.deleteCustomCommand(id: command.id) }
@@ -118,7 +127,7 @@ struct CustomCommandListScreen: PaletteScreen {
                     onSelect: { command in
                         if let index = rows.firstIndex(of: command) { vm.selection = index }
                     },
-                    onActivate: { activate(at: vm.selection) },
+                    onActivate: { run(at: vm.selection) },
                     onActions: { command in
                         if let index = rows.firstIndex(of: command) { vm.selection = index }
                         openActions()
@@ -140,10 +149,12 @@ enum CustomCommandActionsMenu {
     ) -> [PopoverMenuItem] {
         [
             PopoverMenuItem(
-                title: String(localized: "Run Command"), systemImage: command.symbol, shortcut: "↵",
+                id: "commands.run", title: String(localized: "Run Command"), systemImage: command.symbol,
+                shortcut: "↵",
                 action: run),
             PopoverMenuItem(
-                title: String(localized: "Edit Custom Command"), systemImage: "pencil", shortcut: "⌘E"
+                id: "commands.edit", title: String(localized: "Edit Custom Command"), systemImage: "pencil",
+                shortcut: "⌘E"
             ) {
                 coordinator.editCustomCommand(command)
             }

@@ -96,7 +96,7 @@ struct QuicklinkListScreen: PaletteScreen {
                     onSelect: { link in
                         if let index = rows.firstIndex(of: link) { vm.selection = index }
                     },
-                    onActivate: { activate(at: vm.selection) },
+                    onActivate: { run(at: vm.selection) },
                     onActions: { link in
                         if let index = rows.firstIndex(of: link) { vm.selection = index }
                         openActions()
@@ -118,7 +118,8 @@ enum QuicklinkActionsMenu {
     ) -> PopoverMenuContent {
         var items: [PopoverMenuItem] = [
             PopoverMenuItem(
-                title: String(localized: "Open Quicklink"), systemImage: quicklink.symbol, shortcut: "↵"
+                id: "quicklinks.open", title: String(localized: "Open Quicklink"),
+                systemImage: quicklink.symbol, shortcut: "↵"
             ) {
                 core.quicklinkCoordinator.openQuicklink(id: quicklink.id, values: values)
             }
@@ -127,7 +128,8 @@ enum QuicklinkActionsMenu {
         if quicklink.openWithBundleID != nil {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Open With Default App"), systemImage: "arrow.up.forward.app",
+                    id: "quicklinks.openDefaultApp", title: String(localized: "Open With Default App"),
+                    systemImage: "arrow.up.forward.app",
                     shortcut: "⌘↵"
                 ) {
                     core.quicklinkCoordinator.openQuicklink(
@@ -136,26 +138,33 @@ enum QuicklinkActionsMenu {
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Copy Link"), systemImage: "doc.on.clipboard", shortcut: "⌃⌘C"
+                id: "quicklinks.copyLink", title: String(localized: "Copy Link"),
+                systemImage: "doc.on.clipboard", shortcut: "⌃⌘C"
             ) {
                 core.quicklinkCoordinator.copyQuicklink(id: quicklink.id)
             })
+        if let shortcut = core.actionShortcuts.menuItem(for: .quicklink(id: quicklink.id)) {
+            items.append(shortcut)
+        }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Edit Quicklink"), systemImage: "pencil", startsSection: true,
+                id: "quicklinks.edit", title: String(localized: "Edit Quicklink"), systemImage: "pencil",
+                startsSection: true,
                 shortcut: "⌘E"
             ) {
                 core.quicklinkCoordinator.editQuicklink(quicklink)
             })
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Create Quicklink"), systemImage: "plus", shortcut: "⌘N"
+                id: "quicklinks.create", title: String(localized: "Create Quicklink"), systemImage: "plus",
+                shortcut: "⌘N"
             ) {
                 core.quicklinkCoordinator.editQuicklink(nil)
             })
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Duplicate Quicklink"), systemImage: "plus.square.on.square",
+                id: "quicklinks.duplicate", title: String(localized: "Duplicate Quicklink"),
+                systemImage: "plus.square.on.square",
                 shortcut: "⌘D"
             ) {
                 core.quicklinkCoordinator.duplicateQuicklink(id: quicklink.id)
@@ -163,13 +172,15 @@ enum QuicklinkActionsMenu {
         items.append(
             quicklink.isPinned
                 ? PopoverMenuItem(
-                    title: String(localized: "Unpin Quicklink"), systemImage: "pin.slash",
+                    id: "quicklinks.pin", title: String(localized: "Unpin Quicklink"),
+                    systemImage: "pin.slash",
                     startsSection: true, shortcut: "⌘."
                 ) {
                     core.quicklinkCoordinator.toggleQuicklinkPinned(id: quicklink.id)
                 }
                 : PopoverMenuItem(
-                    title: String(localized: "Pin Quicklink"), systemImage: "pin", startsSection: true,
+                    id: "quicklinks.pin", title: String(localized: "Pin Quicklink"), systemImage: "pin",
+                    startsSection: true,
                     shortcut: "⌘."
                 ) {
                     core.quicklinkCoordinator.toggleQuicklinkPinned(id: quicklink.id)
@@ -177,7 +188,8 @@ enum QuicklinkActionsMenu {
         if QuicklinkCoordinator.revealablePath(of: quicklink) != nil {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Show in Finder"), systemImage: "folder", startsSection: true,
+                    id: "quicklinks.showInFinder", title: String(localized: "Show in Finder"),
+                    systemImage: "folder", startsSection: true,
                     shortcut: "⌘F"
                 ) {
                     core.quicklinkCoordinator.showQuicklinkInFinder(quicklink)
@@ -185,7 +197,8 @@ enum QuicklinkActionsMenu {
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Delete Quicklink"), systemImage: "trash", startsSection: true,
+                id: "quicklinks.delete", title: String(localized: "Delete Quicklink"), systemImage: "trash",
+                startsSection: true,
                 shortcut: "⌃X", isDestructive: true
             ) {
                 Task { await core.quicklinkCoordinator.deleteQuicklink(id: quicklink.id) }

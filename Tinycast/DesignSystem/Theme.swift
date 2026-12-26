@@ -201,6 +201,7 @@ enum Theme {
         static let segmentLabelInset: CGFloat = 13
         /// Settings editor modals (Custom Commands, Snippets): fixed width, intrinsic height.
         static let editorSheetWidth: CGFloat = 480
+        static let shortcutEditorWindow = CGSize(width: 500, height: 480)
         /// The confirmation HUD's width ceiling, and its distance above the screen bottom.
         static let hudMaxWidth: CGFloat = 420
         static let hudEdgeOffset: CGFloat = 48

@@ -112,6 +112,40 @@ struct KeyShortcut: Hashable, Sendable {
         return ASCIIKeyboardLayout.character(for: carbonKeyCode)?.uppercased() ?? "?"
     }
 
+    /// One string the way menus write a key, such as `⇧⌘V`, and never collapsed to ✦.
+    @MainActor var menuLabel: String {
+        (Self.modifierSymbols(from: modifierFlags.subtracting(.function)) + [keyGlyph]).joined()
+    }
+
+    /// Reads a menu's own label back, for a key that moves to another action.
+    @MainActor init?(menuLabel: String) {
+        var flags: NSEvent.ModifierFlags = []
+        var key = Substring(menuLabel)
+        let symbols: [(Character, NSEvent.ModifierFlags)] = [
+            ("⌃", .control), ("⌥", .option), ("⇧", .shift), ("⌘", .command)
+        ]
+        while key.count > 1, let match = symbols.first(where: { $0.0 == key.first }) {
+            flags.insert(match.1)
+            key.removeFirst()
+        }
+        let glyph = String(key)
+        let code =
+            Self.specialKeyGlyphs.first { $0.value == glyph && $0.key != kVK_ANSI_KeypadEnter }?.key
+            ?? Self.functionKeyNames.first { $0.value == glyph }?.key
+            ?? (0..<128).first { ASCIIKeyboardLayout.character(for: $0)?.uppercased() == glyph }
+        guard let code else { return nil }
+        self.init(carbonKeyCode: code, carbonModifiers: Self.carbonModifiers(from: flags))
+    }
+
+    var isBareEscape: Bool { carbonKeyCode == kVK_Escape && carbonModifiers == 0 }
+
+    /// Both Return keys count as one, and arrows and F-keys lose the fn bit they always carry.
+    init?(paletteEvent event: NSEvent) {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        let code = Int(event.keyCode) == kVK_ANSI_KeypadEnter ? kVK_Return : Int(event.keyCode)
+        self.init(carbonKeyCode: code, carbonModifiers: Self.carbonModifiers(from: flags))
+    }
+
     private static let specialKeyGlyphs: [Int: String] = [
         kVK_Return: "↵", kVK_ANSI_KeypadEnter: "⌤", kVK_Tab: "⇥", kVK_Space: String(localized: "Space"),
         kVK_Delete: "⌫", kVK_ForwardDelete: "⌦", kVK_Escape: "esc",

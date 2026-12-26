@@ -145,7 +145,7 @@ struct EmojiScreen: PaletteScreen {
                 columns: columns,
                 scroll: scroll,
                 onSelect: { vm.selection = $0 },
-                onActivate: { activate(at: vm.selection) },
+                onActivate: { run(at: vm.selection) },
                 onActions: { flat in
                     vm.selection = flat
                     openActions()
@@ -190,23 +190,25 @@ enum EmojiActionsMenu {
         let noun = entry.category.itemTitle
         var items = [
             PopoverMenuItem(
-                title: target?.pasteTitle ?? String(localized: "Paste"),
+                id: "emoji.paste", title: target?.pasteTitle ?? String(localized: "Paste"),
                 icon: .paste(target, fallback: "doc.on.clipboard"), shortcut: "↵"
             ) {
                 core.emojiCoordinator.pasteEmoji(entry)
             },
             PopoverMenuItem(
-                title: String(localized: "Copy to Clipboard"), systemImage: "doc.on.doc", shortcut: "⌘↵"
+                id: "emoji.copy", title: String(localized: "Copy to Clipboard"), systemImage: "doc.on.doc",
+                shortcut: "⌘↵"
             ) {
                 core.emojiCoordinator.copyEmoji(entry)
             },
             PopoverMenuItem(
-                title: String(localized: "Paste and Keep Window Open"),
+                id: "emoji.pasteKeepOpen", title: String(localized: "Paste and Keep Window Open"),
                 icon: .paste(target, fallback: "macwindow"), shortcut: "⌥↵"
             ) {
                 core.emojiCoordinator.pasteEmojiKeepingWindowOpen(entry)
             },
             PopoverMenuItem(
+                id: "emoji.pin",
                 title: pinPosition == nil
                     ? String(localized: "Pin \(noun)") : String(localized: "Unpin \(noun)"),
                 systemImage: pinPosition == nil ? "pin" : "pin.slash",
@@ -215,26 +217,30 @@ enum EmojiActionsMenu {
         if let pinPosition {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Move Up in Pinned"), systemImage: "arrow.up",
+                    id: "emoji.moveUp", title: String(localized: "Move Up in Pinned"),
+                    systemImage: "arrow.up",
                     isEnabled: pinPosition > 0, shortcut: "⌥⌘↑"
                 ) { movePin(-1) })
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Move Down in Pinned"), systemImage: "arrow.down",
+                    id: "emoji.moveDown", title: String(localized: "Move Down in Pinned"),
+                    systemImage: "arrow.down",
                     isEnabled: pinPosition < pinCount - 1, shortcut: "⌥⌘↓"
                 ) { movePin(1) })
         }
         items.append(contentsOf: [
             PopoverMenuItem(
-                title: String(localized: "Actual Size"), systemImage: "magnifyingglass",
+                id: "emoji.actualSize", title: String(localized: "Actual Size"),
+                systemImage: "magnifyingglass",
                 isEnabled: canZoom(.actualSize), startsSection: true, shortcut: "⌘0"
             ) { zoom(.actualSize) },
             PopoverMenuItem(
-                title: String(localized: "Zoom In"), systemImage: "plus.magnifyingglass",
+                id: "emoji.zoomIn", title: String(localized: "Zoom In"), systemImage: "plus.magnifyingglass",
                 isEnabled: canZoom(.zoomIn), shortcut: "⌘+"
             ) { zoom(.zoomIn) },
             PopoverMenuItem(
-                title: String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass",
+                id: "emoji.zoomOut", title: String(localized: "Zoom Out"),
+                systemImage: "minus.magnifyingglass",
                 isEnabled: canZoom(.zoomOut), shortcut: "⌘-"
             ) { zoom(.zoomOut) }
         ])

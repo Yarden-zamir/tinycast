@@ -30,6 +30,7 @@ struct SettingsBackup: Codable {
         var hyperKeyQuickPress: String?
         var hyperKeySecureInputCompatibility: Bool?
         var keyRemaps: [[String: String]]?
+        var actionShortcuts: [String: KeyShortcut]?
         var emojiEnabled: Bool?
         var emojiSkinTone: String?
         var emojiGridColumns: Int?

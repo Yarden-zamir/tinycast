@@ -556,7 +556,7 @@ struct LauncherScreen: PaletteScreen {
         guard !files.isEmpty else { return nil }
         return LauncherList.FileSection(
             results: files,
-            onActivate: { activate(at: fileRow(at: $0)) },
+            onActivate: { run(at: fileRow(at: $0)) },
             onActions: {
                 vm.selection = fileRow(at: $0)
                 openActions()

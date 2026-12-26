@@ -18,6 +18,8 @@ final class PalettePanel: NSPanel, AnimatedPanel {
     var onFieldEditorFocused: ((NSTextInputContext) -> Void)?
     /// Inline argument fields use arrows at their text boundaries to continue their focus ring.
     var onHeaderFieldBoundaryArrow: ((HeaderFieldBoundary) -> Bool)?
+    /// A key the user assigned to an action, asked before any built-in meaning of that key.
+    var onActionKey: ((NSEvent) -> Bool)?
     var onDismissMenu: (() -> Void)?
     private var dismissingMouseButton: Int?
     /// Arms hover from `sendEvent`, the one place both event streams pass through.
@@ -197,6 +199,11 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         // Before every other rule, so the arrows' own policies apply to the chords too.
         if event.type == .keyDown, let arrow = Self.emacsArrow(for: event) {
             sendEvent(arrow)
+            return
+        }
+        if event.type == .keyDown, !event.isARepeat, fieldEditor?.hasMarkedText() != true,
+            onActionKey?(event) == true
+        {
             return
         }
         // A palette menu owns the keyboard. See docs/features/palette.md#menu-open-input-freeze.

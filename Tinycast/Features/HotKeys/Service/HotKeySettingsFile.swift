@@ -46,6 +46,40 @@ final class HotKeySettingsFile {
             })
     }
 
+    /// `{"files.paste": "return"}`: a palette action's id and the key that runs it.
+    func actionKeysBinding(for key: SettingsFileKey, settings: AppSettings) -> SettingsFileBinding {
+        SettingsFileBinding(
+            key,
+            read: { [self] in
+                let spelling = self.spelling
+                return .object(
+                    settings.actionShortcuts.sorted { $0.key < $1.key }.map {
+                        .init(key: $0.key, value: .string(spelling.text(for: .combo($0.value))))
+                    })
+            },
+            write: { [self] json in
+                guard let members = json.members else { return [.invalidValue(key)] }
+                let spelling = self.spelling
+                var issues: [SettingsFileIssue] = []
+                var shortcuts: [String: KeyShortcut] = [:]
+                for member in members {
+                    let text = member.value.string ?? ""
+                    if case .combo(let shortcut) = spelling.binding(from: text)?.primary.press,
+                        PaletteKeymap.accepts(shortcut)
+                    {
+                        shortcuts[member.key] = shortcut
+                    } else {
+                        issues.append(
+                            .invalidEntry(
+                                key,
+                                String(localized: "\(member.key): “\(text)” isn't a key an action can have")))
+                    }
+                }
+                if settings.actionShortcuts != shortcuts { settings.actionShortcuts = shortcuts }
+                return issues
+            })
+    }
+
     /// Clears changed bindings now and sets them in `commit`, so a moved chord never collides.
     func apply(_ wanted: [Wanted], key: SettingsFileKey) -> [SettingsFileIssue] {
         let spelling = self.spelling

@@ -214,6 +214,7 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
         store: updateChecker, core: self)
+    @ObservationIgnored private(set) lazy var actionShortcuts = ActionShortcutsCoordinator(core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
         store: supportReminders, core: self)
     @ObservationIgnored private(set) lazy var cloudSyncCoordinator = CloudSyncCoordinator(core: self)
@@ -453,6 +454,8 @@ final class AppCore {
             guard settings.hyperKey != .none else { return nil }
             return KeyShortcut.hyperChord(includesShift: settings.hyperKeyIncludesShift)
         }
+        PaletteKeymap.current = { [settings] in settings.actionShortcuts }
+        PaletteKeymap.edit = { [weak self] menu in self?.actionShortcuts.editKeys(of: menu) }
         if settings.snippetsEnabled { Task { await snippetsStore.start() } }
         observeSharedSettings()
     }

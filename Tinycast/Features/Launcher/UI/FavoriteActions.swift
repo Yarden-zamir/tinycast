@@ -11,6 +11,7 @@ struct FavoriteActions {
     var items: [PopoverMenuItem] {
         var items = [
             PopoverMenuItem(
+                id: "favorites.toggle",
                 title: isFavorite
                     ? String(localized: "Remove from Favorites")
                     : String(localized: "Add to Favorites"),
@@ -20,14 +21,16 @@ struct FavoriteActions {
         if canMoveUp {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Move Favorite Up"), systemImage: "arrow.up",
+                    id: "favorites.moveUp", title: String(localized: "Move Favorite Up"),
+                    systemImage: "arrow.up",
                     shortcut: "⌥⌘↑"
                 ) { move(-1) })
         }
         if canMoveDown {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Move Favorite Down"), systemImage: "arrow.down",
+                    id: "favorites.moveDown", title: String(localized: "Move Favorite Down"),
+                    systemImage: "arrow.down",
                     shortcut: "⌥⌘↓"
                 ) { move(1) })
         }

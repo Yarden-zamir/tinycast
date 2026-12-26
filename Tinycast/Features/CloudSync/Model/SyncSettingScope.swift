@@ -28,7 +28,7 @@ enum SyncSettingScope {
         case .interfaceSize: .interfaceSize
         case .compactMode, .compactBarCommands, .widgetLayout: .windowMode
         case .customWindowSizes, .windowLayouts, .windowRooms: .windowLayouts
-        case .launcherShortcut, .hyperKey, .hyperKeyIncludesShift, .hyperKeyQuickPress,
+        case .launcherShortcut, .actionShortcuts, .hyperKey, .hyperKeyIncludesShift, .hyperKeyQuickPress,
             .hyperKeySecureInputCompatibility, .applications, .systemSettings, .systemActions,
             .builtInCommands, .quicklinkCommands, .fileSearchCommands, .notesCommands,
             .snippetsCommands, .navigationCommands, .windowShortcuts, .windowAliases,

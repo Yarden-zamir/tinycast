@@ -75,7 +75,7 @@ struct FileSearchScreen: PaletteScreen {
                     selectedID: selected?.id,
                     scroll: scroll,
                     onSelect: { result in vm.selection = rows.firstIndex(of: result) ?? 0 },
-                    onActivate: { core.fileSearchCoordinator.open($0) },
+                    onActivate: { result in if let index = rows.firstIndex(of: result) { run(at: index) } },
                     onActions: { result in
                         if let index = rows.firstIndex(of: result) { vm.selection = index }
                         openActions()
@@ -138,42 +138,51 @@ enum FileSearchActionsMenu {
             QuickLookPolicy.supports(result.url, isDirectory: result.isDirectory)
             ? [
                 PopoverMenuItem(
-                    title: String(localized: "Quick Look"), systemImage: "eye", shortcut: "⌘Y"
+                    id: "files.quickLook", title: String(localized: "Quick Look"), systemImage: "eye",
+                    shortcut: "⌘Y"
                 ) { coordinator.toggleQuickLook(result) }
             ] : []
         let items =
             [
                 PopoverMenuItem(
+                    id: "files.open",
                     title: result.isDirectory
                         ? String(localized: "Open Folder") : String(localized: "Open File"),
                     systemImage: result.isDirectory ? "folder" : "doc", shortcut: "↵"
                 ) { coordinator.open(result) },
                 PopoverMenuItem(
-                    title: String(localized: "Show in Finder"), systemImage: "folder", shortcut: "⌘↵"
+                    id: "files.showInFinder", title: String(localized: "Show in Finder"),
+                    systemImage: "folder", shortcut: "⌘↵"
                 ) { coordinator.showInFinder(result) }
             ] + quickLook + [
-                PopoverMenuItem(title: String(localized: "Share…"), systemImage: "square.and.arrow.up") {
+                PopoverMenuItem(
+                    id: "files.share", title: String(localized: "Share…"), systemImage: "square.and.arrow.up"
+                ) {
                     coordinator.share(result)
                 }
             ] + favorites.items + [
                 PopoverMenuItem(
-                    title: String(localized: "Copy File"), systemImage: "doc.on.clipboard",
+                    id: "files.copy", title: String(localized: "Copy File"), systemImage: "doc.on.clipboard",
                     startsSection: true,
                     shortcut: "⇧⌘C"
                 ) { coordinator.copyFile(result) },
                 PopoverMenuItem(
+                    id: "files.paste",
                     title: target.map { String(localized: "Paste File to \($0.name)") }
                         ?? String(localized: "Paste File"),
                     icon: .paste(target, fallback: "doc.on.clipboard"), shortcut: "⇧⌘V"
                 ) { coordinator.pasteFile(result) },
                 PopoverMenuItem(
-                    title: String(localized: "Copy Name"), systemImage: "doc.on.clipboard", shortcut: "⌥⌘C"
+                    id: "files.copyName", title: String(localized: "Copy Name"),
+                    systemImage: "doc.on.clipboard", shortcut: "⌥⌘C"
                 ) { coordinator.copyName(result) },
                 PopoverMenuItem(
-                    title: String(localized: "Copy Path"), systemImage: "doc.on.clipboard", shortcut: "⌃⌘C"
+                    id: "files.copyPath", title: String(localized: "Copy Path"),
+                    systemImage: "doc.on.clipboard", shortcut: "⌃⌘C"
                 ) { coordinator.copyPath(result) },
                 PopoverMenuItem(
-                    title: String(localized: "Move to Trash"), systemImage: "trash", startsSection: true,
+                    id: "files.trash", title: String(localized: "Move to Trash"), systemImage: "trash",
+                    startsSection: true,
                     shortcut: "⌃X", isDestructive: true
                 ) { coordinator.trash(result) }
             ]

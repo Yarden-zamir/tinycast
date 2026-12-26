@@ -16,6 +16,8 @@ enum PopoverMenuIcon: Equatable {
 }
 
 struct PopoverMenuItem {
+    /// Names the action for the user's own key. Nil for a row whose key cannot be changed.
+    let id: String?
     let title: String
     let icon: PopoverMenuIcon
     let isLoading: Bool
@@ -32,10 +34,11 @@ struct PopoverMenuItem {
     var isSelectable: Bool { isEnabled && !isLoading }
 
     init(
-        title: String, icon: PopoverMenuIcon, isLoading: Bool = false, isEnabled: Bool = true,
+        id: String? = nil, title: String, icon: PopoverMenuIcon, isLoading: Bool = false, isEnabled: Bool = true,
         sectionTitle: String? = nil, startsSection: Bool = false, shortcut: String? = nil,
         detail: String? = nil, isDestructive: Bool = false, action: @escaping () -> Void
     ) {
+        self.id = id
         self.title = title
         self.icon = icon
         self.isLoading = isLoading
@@ -49,12 +52,12 @@ struct PopoverMenuItem {
     }
 
     init(
-        title: String, systemImage: String, isLoading: Bool = false, isEnabled: Bool = true,
+        id: String? = nil, title: String, systemImage: String, isLoading: Bool = false, isEnabled: Bool = true,
         sectionTitle: String? = nil, startsSection: Bool = false, shortcut: String? = nil,
         isDestructive: Bool = false, action: @escaping () -> Void
     ) {
         self.init(
-            title: title, icon: .symbol(systemImage), isLoading: isLoading, isEnabled: isEnabled,
+            id: id, title: title, icon: .symbol(systemImage), isLoading: isLoading, isEnabled: isEnabled,
             sectionTitle: sectionTitle, startsSection: startsSection, shortcut: shortcut,
             isDestructive: isDestructive, action: action)
     }
