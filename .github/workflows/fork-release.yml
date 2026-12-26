@@ -94,6 +94,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          gh release create "$TAG" "release/Tinycast-$TAG.zip" "release/Tinycast-$TAG.zip.sha256" \
-            -R "$GITHUB_REPOSITORY" --verify-tag --latest --title "$TAG" \
-            --notes "Built by GitHub Actions after lint and tests. See docs/fork.md."
+          files=("release/Tinycast-$TAG.zip" "release/Tinycast-$TAG.zip.sha256")
+          # A repeated run finds its release. It stays a draft until both files are there.
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" \
+              --notes "Built by GitHub Actions after lint and tests. See docs/fork.md."
+          fi
+          gh release upload "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
