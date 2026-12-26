@@ -6,6 +6,7 @@ struct RoomsScreen: PaletteScreen {
     let coordinator: RoomCoordinator
     let session: RoomSession
     let vm: PaletteState
+    var shortcutItem: (HotKeyAction) -> PopoverMenuItem? = { _ in nil }
 
     var rows: [RoomRow] { coordinator.rows(for: vm.query) }
 
@@ -66,30 +67,35 @@ struct RoomsScreen: PaletteScreen {
             header: room.name,
             items: [
                 PopoverMenuItem(
-                    title: String(localized: "Enter Room"), systemImage: Room.sfSymbol, shortcut: "↵"
+                    id: "rooms.enter", title: String(localized: "Enter Room"), systemImage: Room.sfSymbol,
+                    shortcut: "↵"
                 ) {
                     coordinator.enterRoom(id: room.id)
                 },
                 PopoverMenuItem(
-                    title: String(localized: "Next Layout"), systemImage: "rectangle.3.group",
+                    id: "rooms.nextLayout", title: String(localized: "Next Layout"),
+                    systemImage: "rectangle.3.group",
                     shortcut: "⇥"
                 ) {
                     coordinator.cycleLayout(of: room, backwards: false)
                 },
                 PopoverMenuItem(
-                    title: String(localized: "Remember Arrangement"),
+                    id: "rooms.remember", title: String(localized: "Remember Arrangement"),
                     systemImage: "rectangle.dashed.badge.record",
                     startsSection: true
                 ) {
                     coordinator.rememberArrangement(of: room)
                 },
                 PopoverMenuItem(
-                    title: String(localized: "Choose Windows…"), systemImage: "macwindow.badge.plus"
+                    id: "rooms.chooseWindows", title: String(localized: "Choose Windows…"),
+                    systemImage: "macwindow.badge.plus"
                 ) {
                     coordinator.editWindows(of: room)
-                },
+                }
+            ] + [shortcutItem(.windowRoom(id: room.id))].compactMap { $0 } + [
                 PopoverMenuItem(
-                    title: String(localized: "Delete Room"), systemImage: "trash", startsSection: true,
+                    id: "rooms.delete", title: String(localized: "Delete Room"), systemImage: "trash",
+                    startsSection: true,
                     shortcut: "⌃X",
                     isDestructive: true
                 ) {

@@ -80,7 +80,15 @@ final class HotKeyManager {
         }
     }
 
-    var isRecording: Bool { recording != nil || isRecordingInSettings }
+    /// The palette's action keys record outside `ShortcutCaptureSession`, but pause just the same.
+    var isRecordingActionKey = false {
+        didSet {
+            guard isRecordingActionKey != oldValue else { return }
+            applyPause()
+        }
+    }
+
+    var isRecording: Bool { recording != nil || isRecordingInSettings || isRecordingActionKey }
 
     let modifierTapMonitor: ModifierTapMonitor
     let capture = ShortcutCaptureSession()

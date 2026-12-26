@@ -145,7 +145,7 @@ struct ClipboardScreen: PaletteScreen {
                     selectedID: selected?.id,
                     scroll: scroll,
                     onSelect: { item in vm.selection = rows.firstIndex(of: item) ?? 0 },
-                    onActivate: { activate(at: vm.selection) },
+                    onActivate: { run(at: vm.selection) },
                     onActions: { item in
                         if let index = rows.firstIndex(of: item) { vm.selection = index }
                         openActions()
@@ -177,7 +177,8 @@ enum ClipboardActionsMenu {
         var items: [PopoverMenuItem] = ClipboardChord.allCases.compactMap { chord in
             defaultAction.action(for: chord, on: item).map { action in
                 PopoverMenuItem(
-                    title: action.title(pastingInto: target), icon: icon(for: action, target: target),
+                    id: "clipboard.\(action.rawValue)", title: action.title(pastingInto: target),
+                    icon: icon(for: action, target: target),
                     shortcut: chord.label
                 ) {
                     core.clipboardCoordinator.perform(action, on: item)
@@ -186,7 +187,7 @@ enum ClipboardActionsMenu {
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Paste and Keep Window Open"),
+                id: "clipboard.pasteKeepOpen", title: String(localized: "Paste and Keep Window Open"),
                 icon: .paste(target, fallback: "macwindow"),
                 shortcut: "⌥↵"
             ) {
@@ -195,7 +196,8 @@ enum ClipboardActionsMenu {
         if item.kind == .text {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Edit Entry"), systemImage: "pencil", startsSection: true,
+                    id: "clipboard.edit", title: String(localized: "Edit Entry"), systemImage: "pencil",
+                    startsSection: true,
                     shortcut: "⌘E"
                 ) {
                     Task { await core.clipboardCoordinator.editClip(item) }
@@ -203,6 +205,7 @@ enum ClipboardActionsMenu {
         }
         items.append(
             PopoverMenuItem(
+                id: "clipboard.pin",
                 title: item.isPinned ? String(localized: "Unpin Entry") : String(localized: "Pin Entry"),
                 systemImage: item.isPinned ? "pin.slash" : "pin", startsSection: item.kind != .text,
                 shortcut: "⌘."
@@ -212,7 +215,8 @@ enum ClipboardActionsMenu {
         if item.offersTextExtraction {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Copy Text"), systemImage: "doc.text.viewfinder",
+                    id: "clipboard.copyText", title: String(localized: "Copy Text"),
+                    systemImage: "doc.text.viewfinder",
                     shortcut: "⇧⌘T"
                 ) {
                     core.clipboardCoordinator.copyImageText(item)
@@ -221,7 +225,8 @@ enum ClipboardActionsMenu {
         if item.kind != .text {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Show in Finder"), systemImage: "folder", shortcut: "⌘F"
+                    id: "clipboard.showInFinder", title: String(localized: "Show in Finder"),
+                    systemImage: "folder", shortcut: "⌘F"
                 ) {
                     core.clipboardCoordinator.revealClip(item)
                 })
@@ -229,31 +234,40 @@ enum ClipboardActionsMenu {
         if item.offersQuickLook {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Quick Look"), systemImage: "eye", shortcut: "⌘Y"
+                    id: "clipboard.quickLook", title: String(localized: "Quick Look"), systemImage: "eye",
+                    shortcut: "⌘Y"
                 ) {
                     core.clipboardCoordinator.toggleQuickLook(item)
                 })
         }
         if item.kind == .file {
             items.append(
-                PopoverMenuItem(title: String(localized: "Open"), systemImage: "arrow.up.forward.app") {
+                PopoverMenuItem(
+                    id: "clipboard.open", title: String(localized: "Open"),
+                    systemImage: "arrow.up.forward.app"
+                ) {
                     core.clipboardCoordinator.openClip(item)
                 })
             items.append(
-                PopoverMenuItem(title: String(localized: "Copy Path"), systemImage: "doc.on.clipboard") {
+                PopoverMenuItem(
+                    id: "clipboard.copyPath", title: String(localized: "Copy Path"),
+                    systemImage: "doc.on.clipboard"
+                ) {
                     core.clipboardCoordinator.copyClipPath(item)
                 })
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Delete Entry"), systemImage: "trash", startsSection: true,
+                id: "clipboard.delete", title: String(localized: "Delete Entry"), systemImage: "trash",
+                startsSection: true,
                 shortcut: "⌃X", isDestructive: true
             ) {
                 core.clipboardCoordinator.delete(item)
             })
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Delete All Entries"), systemImage: "trash", shortcut: "⌃⇧X",
+                id: "clipboard.deleteAll", title: String(localized: "Delete All Entries"),
+                systemImage: "trash", shortcut: "⌃⇧X",
                 isDestructive: true
             ) {
                 Task { await core.clipboardCoordinator.deleteAllClips() }

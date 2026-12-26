@@ -169,6 +169,11 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// `hotKeyAction` plus an extension command, whose shortcut is keyed by its entry ID.
+    var bindableAction: HotKeyAction? {
+        kind == .extensionCommand ? .extensionCommand(entryID: id) : hotKeyAction
+    }
+
     /// Synthetic entries have no file to reveal; a destination is its record's own action.
     var canRevealInFinder: Bool { kind.descriptor.canRevealInFinder }
 
@@ -775,12 +780,9 @@ final class AppIndex {
             !($0.bundleID?.hasPrefix(Self.ownBundlePrefix) ?? false)
         }
         return LauncherSuggestions.select(from: eligible, now: usage.now) { entry in
-            // `hotKeyAction` is nil for an extension command, whose shortcut is keyed by entry ID.
-            let action: HotKeyAction? =
-                entry.kind == .extensionCommand ? .extensionCommand(entryID: entry.id) : entry.hotKeyAction
             return LauncherSuggestions.Traits(
                 signals: signals(for: entry, usage: usage), installedAt: entry.installedAt,
-                hasHotKey: action.flatMap(hotKeys.binding(for:)) != nil,
+                hasHotKey: entry.bindableAction.flatMap(hotKeys.binding(for:)) != nil,
                 priority: CommandCatalog.command(for: entry)?.suggestionPriority)
         }
     }

@@ -1,11 +1,26 @@
 import SwiftUI
 
-/// Every shortcut of one action: how each is pressed and in which apps it works.
+/// The editor as Settings shows it, over its own window.
 struct ShortcutTriggersPanel: View {
     let action: HotKeyAction
 
-    @Environment(HotKeyManager.self) private var hotKeys
     @Environment(\.settingsEditorDismiss) private var dismiss
+
+    var body: some View {
+        ShortcutTriggersEditor(action: action) { dismiss() }
+            .padding(Theme.Spacing.dialogInset)
+            .frame(width: Theme.Size.editorSheetWidth)
+            .settingsEditorPanelSurface()
+            .shortcutRecorderPopoverHost()
+    }
+}
+
+/// Every shortcut of one action: how each is pressed and in which apps it works.
+struct ShortcutTriggersEditor: View {
+    let action: HotKeyAction
+    let onDone: () -> Void
+
+    @Environment(HotKeyManager.self) private var hotKeys
     @State private var conflict: String?
 
     private var triggers: [HotKeyTrigger] { hotKeys.binding(for: action)?.triggers ?? [] }
@@ -39,14 +54,10 @@ struct ShortcutTriggersPanel: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            Button("Done") { dismiss() }
+            Button("Done", action: onDone)
                 .buttonStyle(.modalAction(.primary))
                 .keyboardShortcut(.defaultAction)
         }
-        .padding(Theme.Spacing.dialogInset)
-        .frame(width: Theme.Size.editorSheetWidth)
-        .settingsEditorPanelSurface()
-        .shortcutRecorderPopoverHost()
         .onDisappear { hotKeys.recordingAction = nil }
     }
 

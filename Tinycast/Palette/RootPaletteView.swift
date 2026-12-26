@@ -83,7 +83,9 @@ struct RootPaletteView: View {
         case .switchWindows:
             return WindowSwitchScreen(session: windowSwitch, core: core)
         case .rooms:
-            return RoomsScreen(coordinator: core.roomCoordinator, session: core.roomSession, vm: vm)
+            return RoomsScreen(
+                coordinator: core.roomCoordinator, session: core.roomSession, vm: vm,
+                shortcutItem: core.actionShortcuts.menuItem(for:))
         case .roomWindows:
             return RoomPickerScreen(
                 coordinator: core.roomCoordinator, session: core.roomSession, vm: vm)
@@ -94,7 +96,8 @@ struct RootPaletteView: View {
         case .customCommands:
             return CustomCommandListScreen(
                 store: core.customCommands, coordinator: core.customCommandCoordinator,
-                vm: vm, metrics: metrics, openActions: openActions)
+                vm: vm, metrics: metrics, openActions: openActions,
+                shortcutItem: core.actionShortcuts.menuItem(for:))
         case .clipboard:
             return ClipboardScreen(
                 store: store, core: core, vm: vm, openActions: openActions,
@@ -311,7 +314,7 @@ struct RootPaletteView: View {
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if !isCollapsed {
                         bottomBar(
-                            pillLabel: screen.primaryActionTitle, showActionGroup: showActionGroup,
+                            pillLabel: screen.returnActionTitle(at: sel), showActionGroup: showActionGroup,
                             formPrimaryShortcut: screen.hidesSearchField && screen.actsWithoutRows,
                             primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
                             showActions: screen.hasActions(at: sel))
@@ -511,6 +514,7 @@ struct RootPaletteView: View {
             .onDisappear {
                 menuPanel.hide()
                 (hostWindow as? PalettePanel)?.onHeaderFieldBoundaryArrow = nil
+                (hostWindow as? PalettePanel)?.onActionKey = nil
             }
             // The first show builds this view after `prepare`, so no handler saw that reset.
             .onAppear {
@@ -1202,6 +1206,7 @@ struct RootPaletteView: View {
             escapeMenu()
             return true
         }
+        if performActionKey(event) { return true }
         if vm.mode.isNativeEditor,
             (hostWindow as? PalettePanel)?.onCommandShortcut?(event) == true
         {
@@ -1430,6 +1435,7 @@ struct RootPaletteView: View {
     /// Right at an inline field's end and Left at its start continue the same ring as Tab.
     private func installHeaderArrowHandler(in window: NSWindow?) {
         guard let panel = window as? PalettePanel else { return }
+        panel.onActionKey = performActionKey
         panel.onHeaderFieldBoundaryArrow = { boundary in
             if isCollapsed {
                 return moveCompactSelection(boundary == .leading ? -1 : 1)
@@ -1520,7 +1526,27 @@ struct RootPaletteView: View {
             return
         }
         let screen = screen
-        screen.activate(at: selection(in: screen))
+        screen.run(at: selection(in: screen))
+    }
+
+    /// A key the user gave an action, or took from one, in the menu of the selected row.
+    private func performActionKey(_ event: NSEvent) -> Bool {
+        guard !PaletteKeymap.current().isEmpty, let shortcut = KeyShortcut(paletteEvent: event),
+            !isCollapsed, !vm.isComposing, !vm.isControlListOpen, !vm.mode.isNativeEditor, !isExtensionForm
+        else { return false }
+        let label = shortcut.menuLabel
+        // Plain ↵ runs the highlighted row of an open menu, and otherwise goes through `run(at:)`.
+        guard label != "↵", openMenu == nil || openMenu == .actions else { return false }
+        let screen = screen
+        guard let content = screen.actions(at: selection(in: screen)) else { return false }
+        switch PaletteKeymap().resolve(label, in: content) {
+        case .run(let item):
+            if menuOpen { closeMenus() }
+            item.action()
+            return true
+        case .taken: return true
+        case .unchanged: return false
+        }
     }
 
 }

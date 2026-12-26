@@ -123,6 +123,13 @@ final class AppSettings {
         didSet { defaults.set(keyRemaps.map(\.fields), forKey: Key.keyRemaps.rawValue) }
     }
 
+    /// The keys the user gave palette actions, by action id. See `PaletteKeymap`.
+    var actionShortcuts: [String: KeyShortcut] {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(actionShortcuts), forKey: Key.actionShortcuts.rawValue)
+        }
+    }
+
     var emojiEnabled: Bool {
         didSet { defaults.set(emojiEnabled, forKey: Key.emojiEnabled.rawValue) }
     }
@@ -546,6 +553,7 @@ final class AppSettings {
         case .hyperKeySecureInputCompatibility: adopt(\.hyperKeySecureInputCompatibility, from: stored)
         case .keyRemappingEnabled: adopt(\.keyRemappingEnabled, from: stored)
         case .keyRemaps: adopt(\.keyRemaps, from: stored)
+        case .actionShortcuts: adopt(\.actionShortcuts, from: stored)
         case .functionKeyPassthrough: adopt(\.functionKeyPassthrough, from: stored)
         case .emojiEnabled: adopt(\.emojiEnabled, from: stored)
         case .emojiSkinTone: adopt(\.emojiSkinTone, from: stored)
@@ -683,6 +691,9 @@ final class AppSettings {
         keyRemaps =
             (defaults.array(forKey: Key.keyRemaps.rawValue) as? [[String: String]])?
             .compactMap(KeyRemap.init(fields:)) ?? []
+        actionShortcuts =
+            defaults.data(forKey: Key.actionShortcuts.rawValue)
+            .flatMap { try? JSONDecoder().decode([String: KeyShortcut].self, from: $0) } ?? [:]
         emojiEnabled =
             defaults.object(forKey: Key.emojiEnabled.rawValue) == nil
             || defaults.bool(forKey: Key.emojiEnabled.rawValue)

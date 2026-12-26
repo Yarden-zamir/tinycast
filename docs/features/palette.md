@@ -543,6 +543,27 @@ The panel is a second SwiftUI hierarchy, so it observes nothing of `RootPaletteV
 own clip path; the controller applies it as an opaque value and never reconstructs extension
 geometry.
 
+## Action keys
+
+Every native ⌘K menu ends with **Change Action Keys…**, which lists the menu's actions and records a
+key for each. `PaletteKeymap` is the whole rule: it lays the user's keys over a menu that states its
+built-in ones, so a menu without changes behaves exactly as if the layer were not there.
+
+- **`PopoverMenuItem.id` names an action** in `AppSettings.actionShortcuts` and in settings.json
+  (`search.actionShortcuts`, such as `{"files.paste": "return", "files.open": "shift+cmd+v"}`). It is
+  persisted, so renaming one is a migration. An item without an id keeps its key. A file shows the
+  same ids in Search Files and in root search, so one change covers both.
+- **A key has one owner.** Giving an action a key that another one has swaps the two. The old key of a
+  moved action answers to nothing, because the built-in handler must not run it.
+- **↵ goes through `PaletteScreen.run(at:)`**, as does a double click, and the footer names the action
+  that has it. Every other key is asked for in `PalettePanel.sendEvent`, ahead of its built-in meaning,
+  and in the menu's own window.
+- **`PaletteKeymap.accepts`** refuses what types text, edits the query or drives the palette.
+- An extension's actions keep the keys its author gave them.
+
+A row that can have a global shortcut also offers **Add Shortcut…**, which opens
+`ShortcutTriggersEditor` in a window of its own and starts recording at once.
+
 ## Menu-open input freeze
 
 While a popover menu is open, its native field takes key status so AppKit supplies the blinking

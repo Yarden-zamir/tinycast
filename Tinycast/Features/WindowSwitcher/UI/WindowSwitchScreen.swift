@@ -19,7 +19,8 @@ struct WindowSwitchScreen: PaletteScreen {
         let coordinator = core.windowSwitchCoordinator
         var items = [
             PopoverMenuItem(
-                title: String(localized: "Switch to Window"), systemImage: "macwindow", shortcut: "↵"
+                id: "windows.switch", title: String(localized: "Switch to Window"), systemImage: "macwindow",
+                shortcut: "↵"
             ) {
                 coordinator.activate(entry)
             }
@@ -27,7 +28,8 @@ struct WindowSwitchScreen: PaletteScreen {
         if !entry.isMinimized {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Minimize Window"), systemImage: "minus.rectangle",
+                    id: "windows.minimize", title: String(localized: "Minimize Window"),
+                    systemImage: "minus.rectangle",
                     shortcut: "⌃⇧M"
                 ) {
                     coordinator.minimize(entry)
@@ -35,14 +37,16 @@ struct WindowSwitchScreen: PaletteScreen {
         }
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Hide Application"), systemImage: "eye.slash", startsSection: true,
+                id: "windows.hideApp", title: String(localized: "Hide Application"), systemImage: "eye.slash",
+                startsSection: true,
                 shortcut: "⌃⇧H"
             ) {
                 coordinator.hideApplication(entry)
             })
         items.append(
             PopoverMenuItem(
-                title: String(localized: "Quit Application"), systemImage: "power", shortcut: "⌃⇧Q"
+                id: "windows.quitApp", title: String(localized: "Quit Application"), systemImage: "power",
+                shortcut: "⌃⇧Q"
             ) {
                 coordinator.quitApplication(entry)
             })

@@ -72,7 +72,7 @@ struct SnippetsScreen: PaletteScreen {
                     onSelect: { record in
                         vm.selection = rows.firstIndex(of: record) ?? 0
                     },
-                    onActivate: { activate(at: vm.selection) },
+                    onActivate: { run(at: vm.selection) },
                     onActions: { record in
                         if let index = rows.firstIndex(of: record) { vm.selection = index }
                         openActions()
@@ -105,30 +105,36 @@ enum SnippetActionsMenu {
                 item(defaultAction, shortcut: "↵", record: record, core: core),
                 item(defaultAction.alternate, shortcut: "⌘↵", record: record, core: core),
                 PopoverMenuItem(
-                    title: String(localized: "Edit Snippet"), systemImage: "pencil", startsSection: true,
+                    id: "snippets.edit", title: String(localized: "Edit Snippet"), systemImage: "pencil",
+                    startsSection: true,
                     shortcut: "⌘E"
                 ) {
                     core.snippetCoordinator.editSnippet(record)
-                },
+                }
+            ] + [core.actionShortcuts.menuItem(for: .snippet(id: record.id))].compactMap { $0 } + [
                 PopoverMenuItem(
-                    title: String(localized: "Create Snippet"), systemImage: "plus", shortcut: "⌘N"
+                    id: "snippets.create", title: String(localized: "Create Snippet"), systemImage: "plus",
+                    shortcut: "⌘N"
                 ) {
                     core.snippetCoordinator.editSnippet(nil)
                 },
                 PopoverMenuItem(
+                    id: "snippets.pin",
                     title: isPinned ? String(localized: "Unpin Snippet") : String(localized: "Pin Snippet"),
                     systemImage: isPinned ? "pin.slash" : "pin", shortcut: "⌘."
                 ) {
                     Task { await core.snippetCoordinator.toggleSnippetPinned(id: record.id) }
                 },
                 PopoverMenuItem(
-                    title: String(localized: "Show in Finder"), systemImage: "folder", startsSection: true,
+                    id: "snippets.showInFinder", title: String(localized: "Show in Finder"),
+                    systemImage: "folder", startsSection: true,
                     shortcut: "⌘F"
                 ) {
                     core.snippetCoordinator.showSnippetInFinder(record)
                 },
                 PopoverMenuItem(
-                    title: String(localized: "Delete Snippet"), systemImage: "trash", startsSection: true,
+                    id: "snippets.delete", title: String(localized: "Delete Snippet"), systemImage: "trash",
+                    startsSection: true,
                     shortcut: "⌃X", isDestructive: true
                 ) {
                     Task { await core.snippetCoordinator.deleteSnippet(id: record.id) }
@@ -139,7 +145,10 @@ enum SnippetActionsMenu {
     private static func item(
         _ action: SnippetDefaultAction, shortcut: String, record: StoredSnippet, core: AppCore
     ) -> PopoverMenuItem {
-        PopoverMenuItem(title: action.menuTitle, systemImage: action.systemImage, shortcut: shortcut) {
+        PopoverMenuItem(
+            id: "snippets.\(action.rawValue)", title: action.menuTitle, systemImage: action.systemImage,
+            shortcut: shortcut
+        ) {
             core.snippetCoordinator.performFromPalette(action, id: record.id)
         }
     }

@@ -123,7 +123,7 @@ extension PaletteScreen {
         at selection: Int, searchQuery: ActionMenuSearchQuery, menuSelection: Binding<Int>,
         onActivate: @escaping (Int) -> Void
     ) -> PaletteMenuContent? {
-        guard let content = actions(at: selection) else { return nil }
+        guard let content = actions(at: selection)?.keyed() else { return nil }
         let filtered = content.matching(searchQuery)
         return PaletteMenuContent(
             popover: filtered.content, selection: menuSelection,
@@ -131,6 +131,28 @@ extension PaletteScreen {
                 placeholder: String(localized: "Search for actions…"), placement: .bottom),
             onActivate: onActivate, preferredSelection: filtered.bestMatch)
     }
+
+    /// ↵ or a double click: whatever action has the Return key now.
+    func run(at selection: Int) {
+        if let content = actions(at: selection),
+            case .run(let item) = PaletteKeymap().resolve("↵", in: content)
+        {
+            item.action()
+        } else {
+            activate(at: selection)
+        }
+    }
+
+    /// The footer names what ↵ does, so it follows a moved Return key.
+    func returnActionTitle(at selection: Int) -> String {
+        if let content = actions(at: selection),
+            case .run(let item) = PaletteKeymap().resolve("↵", in: content)
+        {
+            return item.title
+        }
+        return primaryActionTitle
+    }
+
     func tertiary(at selection: Int) -> Bool { false }
     func pasteKeepingWindowOpen(at selection: Int) -> Bool { false }
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool { false }

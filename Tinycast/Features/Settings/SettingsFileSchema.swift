@@ -55,6 +55,7 @@ enum SettingsFileSchema {
             return bind(settings, \.hyperKeySecureInputCompatibility)
         case .keyRemaps: return bind(settings, \.keyRemaps)
         case .calcNumberStyle: return bind(settings, \.calcNumberStyle)
+        case .actionShortcuts: return shortcuts.actionKeysBinding(for: key, settings: settings)
         case .launcherShowsSuggestions: return bind(settings, \.launcherShowsSuggestions)
         case .rootSearchSensitivity: return bind(settings, \.rootSearchSensitivity)
         case .applicationsEnabled: return launcher.kindBinding(for: key, kind: .application)
